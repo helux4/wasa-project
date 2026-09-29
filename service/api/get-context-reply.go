@@ -1,7 +1,7 @@
 package api
 
 import (
-	"git.sapienzaapps.it/fantasticcoffee/fantastic-coffee-decaffeinated/service/api/reqcontext"
+	"github.com/helux4/wasa-project/service/api/reqcontext"
 	"github.com/julienschmidt/httprouter"
 	"net/http"
 )
