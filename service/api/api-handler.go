@@ -28,5 +28,8 @@ func (rt *_router) Handler() http.Handler {
 	rt.router.DELETE("/conversations/:id/messages/:msg_id/reactions", rt.wrap(rt.uncommentMessage))
 	rt.router.POST("/conversations/:id/messages/:msg_id/read", rt.wrap(rt.markAsRead))
 
+	// Special routes
+	rt.router.GET("/liveness", rt.liveness)
+
 	return rt.router
 }
