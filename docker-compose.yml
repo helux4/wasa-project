@@ -5,15 +5,13 @@ services:
       dockerfile: Dockerfile.backend
     ports:
       - "3000:3000"
-    environment:
-      - CFG_DB_FILENAME=/data/wasatext.db
     volumes:
       - wasatext-data:/data
 
   frontend:
     build:
-      context: ./webui
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Dockerfile.frontend
     ports:
       - "5173:80"
     depends_on:

@@ -412,10 +412,13 @@ export default {
         <h3>Info gruppo</h3>
         <div class="group-photo">
           <UserAvatar :src="groupPhoto" :name="groupName" :size="56" />
-          <label class="btn-action">
-            Cambia immagine
-            <input type="file" accept="image/*" @change="pickGroupPhoto" hidden />
-          </label>
+          <div class="photo-actions">
+            <label class="btn-action">
+              Cambia immagine
+              <input type="file" accept="image/*" @change="pickGroupPhoto" hidden />
+            </label>
+            <button v-if="groupPhoto" class="wt-link" @click="groupPhoto = ''">Rimuovi</button>
+          </div>
         </div>
         <input v-model="groupName" type="text" placeholder="Nome gruppo" />
         <p class="members-label">Membri: {{ members.map(m => m.username).join(', ') }}</p>
@@ -645,6 +648,13 @@ export default {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.photo-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .members-label {

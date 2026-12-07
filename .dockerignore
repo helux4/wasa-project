@@ -1,0 +1,5 @@
+.git
+*.db
+.backup-*
+webui/node_modules
+webui/dist
