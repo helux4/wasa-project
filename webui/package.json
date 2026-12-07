@@ -2,9 +2,11 @@
 	"name": "teapot",
 	"version": "0.0.0",
 	"scripts": {
-		"dev": "vite",
-		"build": "vite build",
-		"build-prod": "vite build --mode production"
+		"dev": "yarn install --immutable --immutable-cache && vite",
+		"build-dev": "yarn install --immutable --immutable-cache && vite build --mode development",
+		"build-prod": "yarn install --immutable --immutable-cache && vite build --mode production",
+		"build-embed": "yarn install --immutable --immutable-cache && vite build --mode production --base=/dashboard/",
+		"preview": "vite preview --port 4173"
 	},
 	"dependencies": {
 		"axios": "0.28.0",
