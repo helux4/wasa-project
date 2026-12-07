@@ -14,3 +14,9 @@ docker-compose.log
 
 .vscode/*
 !.vscode/extensions.json
+
+# database locale
+*.db
+
+# backup temporanei
+.backup-*.tar.gz

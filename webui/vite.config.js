@@ -1,21 +1,15 @@
-import {fileURLToPath, URL} from 'node:url'
-
-import {defineConfig} from 'vite'
+import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
-// https://vitejs.dev/config/
-export default defineConfig(({command, mode, ssrBuild}) => {
-	const ret = {
-		plugins: [vue()],
-		resolve: {
-			alias: {
-				'@': fileURLToPath(new URL('./src', import.meta.url))
-			}
-		},
-	};
-	ret.define = {
-		// Do not modify this constant, it is used in the evaluation.
-		"__API_URL__": JSON.stringify("http://localhost:3000"),
-	};
-	return ret;
+export default defineConfig({
+  plugins: [vue()],
+  server: {
+    host: true,
+    port: 5173,
+    proxy: {
+      '/session': 'http://127.0.0.1:3000',
+      '/conversations': 'http://127.0.0.1:3000',
+      '/users': 'http://127.0.0.1:3000',
+    }
+  }
 })

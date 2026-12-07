@@ -1,60 +1,152 @@
-.bd-placeholder-img {
-	font-size: 1.125rem;
-	text-anchor: middle;
-	-webkit-user-select: none;
-	-moz-user-select: none;
-	user-select: none;
+/* colori dell'app, usati in tutti i componenti */
+:root {
+  --bg: #0a0a0a;
+  --panel: #121212;
+  --card: #181818;
+  --hover: #1f1f1f;
+  --border: #242424;
+  --input-border: #333333;
+  --text: #ffffff;
+  --muted: #888888;
+  --accent: #4fc3f7;
+  --mine: #2b3a4a;
+  --error: #ff6b6b;
+  --ok: #6bd48a;
 }
 
-@media (min-width: 768px) {
-	.bd-placeholder-img-lg {
-		font-size: 3.5rem;
-	}
+/* senza questo il body resta bianco (default di Bootstrap) */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background-color: var(--panel);
+  color: var(--text);
 }
 
-.b-example-divider {
-	height: 3rem;
-	background-color: rgba(0 0 0 / 10%);
-	border: solid rgba(0 0 0 / 15%);
-	border-width: 1px 0;
-	box-shadow: inset 0 0.5em 1.5em rgba(0 0 0 / 10%), inset 0 0.125em 0.5em rgba(0 0 0 / 15%);
+/* bottoni */
+.btn-action {
+  background-color: var(--text);
+  color: #000000;
+  border: none;
+  padding: 7px 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
-.b-example-vr {
-	flex-shrink: 0;
-	width: 1.5rem;
-	height: 100vh;
+.btn-action:disabled {
+  opacity: 0.5;
 }
 
-.bi {
-	vertical-align: -0.125em;
-	fill: currentcolor;
+.wt-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
 }
 
-.nav-scroller {
-	position: relative;
-	z-index: 2;
-	height: 2.75rem;
-	overflow-y: hidden;
+.wt-link:hover {
+  color: var(--text);
 }
 
-.nav-scroller .nav {
-	display: flex;
-	flex-wrap: nowrap;
-	padding-bottom: 1rem;
-	margin-top: -1px;
-	overflow-x: auto;
-	text-align: center;
-	white-space: nowrap;
-	-webkit-overflow-scrolling: touch;
+/* campi di testo */
+input[type="text"],
+textarea {
+  padding: 8px 10px;
+  background-color: var(--panel);
+  border: 1px solid var(--input-border);
+  color: var(--text);
+  border-radius: 4px;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
 }
 
-.feather {
-/*	width: 24px;
-	height: 24px;*/
-	stroke: currentColor;
-	stroke-width: 2;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-	fill: none;
+input[type="text"]:focus,
+textarea:focus {
+  border-color: var(--muted);
+}
+
+/* Chrome colora di azzurro i campi compilati in automatico: lo copriamo col nostro sfondo */
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  box-shadow: 0 0 0 1000px var(--panel) inset;
+}
+
+.error {
+  color: var(--error);
+  font-size: 13px;
+  margin: 0;
+}
+
+.ok {
+  color: var(--ok);
+  font-size: 13px;
+  margin: 0;
+}
+
+/* finestre modali (nomi diversi da .modal di Bootstrap) */
+.wt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background-color: rgba(0, 0, 0, 0.75);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.wt-modal {
+  width: 300px;
+  max-width: 92vw;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wt-modal h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+
+/* liste di utenti/chat da scegliere nelle modali */
+.pick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.pick-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 4px;
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pick-row:hover {
+  background-color: var(--hover);
 }
