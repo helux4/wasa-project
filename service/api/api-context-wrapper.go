@@ -1,8 +1,8 @@
 package api
 
 import (
-	"github.com/helux4/wasa-project/service/api/reqcontext"
 	"github.com/gofrs/uuid"
+	"github.com/helux4/wasa-project/service/api/reqcontext"
 	"github.com/julienschmidt/httprouter"
 	"github.com/sirupsen/logrus"
 	"net/http"

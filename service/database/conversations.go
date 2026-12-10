@@ -18,11 +18,9 @@ type Conversation struct {
 	Members         []User `json:"members"`
 }
 
-// CreateConversation crea un nuovo gruppo o una chat diretta tra utenti
 func (db *appdbimpl) CreateConversation(name string, isGroup bool, memberIDs []uint64) (Conversation, error) {
 	var conv Conversation
 
-	// se la chat diretta esiste già la riusiamo
 	if !isGroup && len(memberIDs) == 2 {
 		var existing uint64
 		err := db.c.QueryRow(`
@@ -42,7 +40,9 @@ func (db *appdbimpl) CreateConversation(name string, isGroup bool, memberIDs []u
 	if err != nil {
 		return conv, err
 	}
-	defer tx.Rollback()
+	defer func() {
+		_ = tx.Rollback()
+	}()
 
 	res, err := tx.Exec("INSERT INTO conversations (name, is_group, photo_url) VALUES (?, ?, '')", name, isGroup)
 	if err != nil {
@@ -99,8 +99,6 @@ func (db *appdbimpl) getMembers(conversationID uint64) ([]User, error) {
 	return members, rows.Err()
 }
 
-// GetConversationsForUser recupera le chat a cui partecipa un utente.
-// Nelle chat dirette nome e foto sono quelli dell'altro utente.
 func (db *appdbimpl) GetConversationsForUser(userID uint64) ([]Conversation, error) {
 	rows, err := db.c.Query(`
 		SELECT c.id, c.name, c.is_group, c.photo_url
@@ -185,7 +183,6 @@ func (db *appdbimpl) SetGroupPhoto(conversationID uint64, photoURL string) error
 	return err
 }
 
-// AddMembers aggiunge utenti a un gruppo; chi è già dentro o non esiste viene ignorato
 func (db *appdbimpl) AddMembers(conversationID uint64, userIDs []uint64) error {
 	var isGroup bool
 	err := db.c.QueryRow("SELECT is_group FROM conversations WHERE id = ?", conversationID).Scan(&isGroup)

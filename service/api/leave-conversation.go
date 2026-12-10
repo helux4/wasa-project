@@ -23,7 +23,6 @@ func (rt *_router) leaveGroup(w http.ResponseWriter, r *http.Request, ps httprou
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
-	// ognuno può togliere solo se stesso
 	if userID != targetID {
 		w.WriteHeader(http.StatusForbidden)
 		return

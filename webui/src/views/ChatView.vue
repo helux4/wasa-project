@@ -28,7 +28,6 @@ export default {
       showForward: false,
       forwardMsg: null,
       users: [],
-      // gruppo
       showGroup: false,
       groupName: '',
       groupPhoto: '',
@@ -46,11 +45,9 @@ export default {
     members() {
       return this.conv ? this.conv.members : []
     },
-    // utenti che si possono ancora aggiungere al gruppo
     nonMembers() {
       return this.users.filter(u => !this.members.some(m => m.id === u.id))
     },
-    // utenti con cui non c'è ancora una chat diretta
     forwardUsers() {
       return this.users.filter(u =>
         u.id !== this.me.id &&
@@ -92,7 +89,6 @@ export default {
         this.errormsg = null
         if (this.stick) this.$nextTick(this.scrollToBottom)
 
-        // aprire la chat vale come lettura dei messaggi degli altri
         const unread = msgs.filter(m => m.sender_id !== this.me.id && !m.read_by.includes(this.me.id))
         if (unread.length) {
           await Promise.all(unread.map(m => api.markAsRead(id, m.id, this.me.id)))
@@ -101,7 +97,6 @@ export default {
       } catch (e) {
         const status = e.response && e.response.status
         if (status === 403 || status === 404) {
-          // non siamo più nella conversazione
           this.$emit('refresh')
           this.$router.replace('/conversations')
         } else {
@@ -376,7 +371,7 @@ export default {
     </div>
 
     <form class="composer" @submit.prevent="send">
-      <label class="wt-link attach" title="Allega immagine">
+      <label class="attach" title="Allega immagine">
         Immagine
         <input type="file" accept="image/*" @change="pickImage" hidden />
       </label>
@@ -475,12 +470,10 @@ export default {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  font-weight: 500;
 }
 
 .sub {
   font-size: 12px;
-  font-weight: normal;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -529,29 +522,24 @@ export default {
 
 .sender {
   font-size: 12px;
-  font-weight: 600;
   color: #9ec5ff;
 }
 
 .forwarded {
   font-size: 12px;
-  font-style: italic;
   color: var(--muted);
 }
 
 .quote {
   border-left: 3px solid #666666;
-  background-color: rgba(255, 255, 255, 0.06);
   padding: 3px 8px;
   font-size: 12px;
-  color: #bbbbbb;
 }
 
 .msg-image {
   align-self: flex-start;
   max-width: 100%;
   max-height: 280px;
-  border-radius: 6px;
 }
 
 .text {
@@ -617,12 +605,10 @@ export default {
   padding: 8px 16px;
   border-top: 1px solid var(--border);
   font-size: 13px;
-  color: #bbbbbb;
 }
 
 .image-preview img {
   max-height: 80px;
-  border-radius: 4px;
 }
 
 .composer {
@@ -634,14 +620,19 @@ export default {
   border-top: 1px solid var(--border);
 }
 
+.attach {
+  padding: 7px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
 .composer textarea {
   flex: 1;
   resize: none;
   max-height: 120px;
-}
-
-.attach {
-  padding-bottom: 8px;
 }
 
 .group-photo {

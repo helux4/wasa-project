@@ -19,7 +19,7 @@ type Message struct {
 	IsForwarded    bool       `json:"is_forwarded"`
 	Timestamp      time.Time  `json:"timestamp"`
 	ReadBy         []uint64   `json:"read_by"`
-	Status         string     `json:"status"` // "sent" oppure "read" (letto da tutti gli altri membri)
+	Status         string     `json:"status"`
 	Reactions      []Reaction `json:"reactions"`
 }
 
@@ -77,7 +77,6 @@ func (db *appdbimpl) GetMessages(conversationID uint64) ([]Message, error) {
 		isMember[m.ID] = true
 	}
 
-	// letture: contano solo i membri ancora nel gruppo
 	reads, err := db.c.Query(`
 		SELECT r.message_id, r.user_id FROM read_receipts r
 		JOIN messages m ON m.id = r.message_id
@@ -144,7 +143,6 @@ func (db *appdbimpl) RemoveReaction(msgID uint64, userID uint64) error {
 	return err
 }
 
-// MarkAsRead registra la lettura solo se l'utente è nella conversazione e non è il mittente
 func (db *appdbimpl) MarkAsRead(msgID uint64, userID uint64) error {
 	_, err := db.c.Exec(`
 		INSERT OR IGNORE INTO read_receipts (message_id, user_id)
@@ -154,7 +152,6 @@ func (db *appdbimpl) MarkAsRead(msgID uint64, userID uint64) error {
 	return err
 }
 
-// GetMessage restituisce un messaggio di una conversazione (sql.ErrNoRows se non c'è)
 func (db *appdbimpl) GetMessage(conversationID uint64, msgID uint64) (Message, error) {
 	var m Message
 	err := db.c.QueryRow(`
@@ -164,7 +161,6 @@ func (db *appdbimpl) GetMessage(conversationID uint64, msgID uint64) (Message, e
 	return m, err
 }
 
-// DeleteMessage cancella un messaggio solo se l'ha scritto userID; restituisce false se non l'ha trovato
 func (db *appdbimpl) DeleteMessage(conversationID uint64, msgID uint64, userID uint64) (bool, error) {
 	res, err := db.c.Exec("DELETE FROM messages WHERE id = ? AND conversation_id = ? AND sender_id = ?", msgID, conversationID, userID)
 	if err != nil {
@@ -174,7 +170,6 @@ func (db *appdbimpl) DeleteMessage(conversationID uint64, msgID uint64, userID u
 	if err != nil || n == 0 {
 		return false, err
 	}
-	// SQLite non applica le chiavi esterne se non le si attiva, quindi puliamo a mano
 	if _, err := db.c.Exec("DELETE FROM reactions WHERE message_id = ?", msgID); err != nil {
 		return true, err
 	}

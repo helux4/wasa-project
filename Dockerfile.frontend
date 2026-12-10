@@ -1,10 +1,6 @@
-# Frontend: compila la webui con yarn e la serve con nginx.
-# Build (dalla cartella principale): docker build -t wasatext-frontend -f Dockerfile.frontend .
-# Avvio:                             docker run --rm -p 8080:80 wasatext-frontend
 FROM node:20 AS builder
 WORKDIR /src/webui
 COPY webui/ .
-# yarn incluso nel repository (.yarn/releases), come con open-node.sh
 RUN node .yarn/releases/yarn-4.5.0.cjs install && \
     node .yarn/releases/yarn-4.5.0.cjs run vite build --mode production
 

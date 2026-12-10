@@ -1,28 +1,28 @@
 openapi: 3.0.0
 info:
   title: WASAText API
-  description: |
-    API REST per l'applicazione di messaggistica WASAText.
-    Dopo il login, l'id dell'utente va mandato nell'header Authorization
+  description: 'API REST per l''applicazione di messaggistica WASAText.
+
+    Dopo il login, l''id dell''utente va mandato nell''header Authorization
+
     di ogni richiesta (senza "Bearer").
+
+    '
   version: 1.2.0
-
 servers:
-  - url: http://localhost:3000
-
+- url: http://localhost:3000
 security:
-  - userId: []
-
+- userId: []
 tags:
-  - name: login
-  - name: users
-  - name: conversations
-  - name: messages
-
+- name: login
+- name: users
+- name: conversations
+- name: messages
 paths:
   /session:
     post:
-      tags: [login]
+      tags:
+      - login
       summary: Login (crea l'utente se non esiste)
       description: Restituisce l'utente con quel nome, creandolo se non esiste ancora. Il suo id fa da token.
       operationId: doLogin
@@ -33,21 +33,27 @@ paths:
           application/json:
             schema:
               type: object
-              required: [username]
+              required:
+              - username
               properties:
-                username: { $ref: '#/components/schemas/Username' }
+                username:
+                  $ref: '#/components/schemas/Username'
+              description: Corpo della richiesta
       responses:
         '201':
           description: Utente loggato
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/User' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /users:
     get:
-      tags: [users]
+      tags:
+      - users
       summary: Lista di tutti gli utenti
       description: Usata per scegliere con chi iniziare una chat o chi aggiungere a un gruppo.
       operationId: getUsers
@@ -58,15 +64,20 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/User' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+                items:
+                  $ref: '#/components/schemas/User'
+                minItems: 0
+                maxItems: 10000
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /users/{userId}/username:
     parameters:
-      - $ref: '#/components/parameters/UserId'
+    - $ref: '#/components/parameters/UserId'
     put:
-      tags: [users]
+      tags:
+      - users
       summary: Cambia il proprio nome utente
       operationId: setMyUserName
       requestBody:
@@ -75,22 +86,32 @@ paths:
           application/json:
             schema:
               type: object
-              required: [username]
+              required:
+              - username
               properties:
-                username: { $ref: '#/components/schemas/Username' }
+                username:
+                  $ref: '#/components/schemas/Username'
+              description: Corpo della richiesta
       responses:
-        '204': { description: Nome aggiornato }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotSelf' }
-        '409': { description: Nome utente già in uso }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+        '204':
+          description: Nome aggiornato
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotSelf'
+        '409':
+          description: Nome utente già in uso
+        '500':
+          $ref: '#/components/responses/ServerError'
+      description: Cambia il proprio nome utente
   /users/{userId}/photo:
     parameters:
-      - $ref: '#/components/parameters/UserId'
+    - $ref: '#/components/parameters/UserId'
     put:
-      tags: [users]
+      tags:
+      - users
       summary: Cambia la propria foto profilo
       operationId: setMyPhoto
       requestBody:
@@ -99,19 +120,28 @@ paths:
           application/json:
             schema:
               type: object
-              required: [photo_url]
+              required:
+              - photo_url
               properties:
-                photo_url: { $ref: '#/components/schemas/ImageData' }
+                photo_url:
+                  $ref: '#/components/schemas/ImageData'
+              description: Corpo della richiesta
       responses:
-        '204': { description: Foto aggiornata }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotSelf' }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+        '204':
+          description: Foto aggiornata
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotSelf'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      description: Cambia la propria foto profilo
   /conversations:
     get:
-      tags: [conversations]
+      tags:
+      - conversations
       summary: Conversazioni dell'utente
       description: Nelle chat dirette nome e foto sono quelli dell'altro utente.
       operationId: getMyConversations
@@ -122,11 +152,17 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Conversation' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '500': { $ref: '#/components/responses/ServerError' }
+                items:
+                  $ref: '#/components/schemas/Conversation'
+                minItems: 0
+                maxItems: 10000
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
     post:
-      tags: [conversations]
+      tags:
+      - conversations
       summary: Crea una chat diretta o un gruppo
       description: Se esiste già una chat diretta tra i due utenti viene restituita quella.
       operationId: createConversation
@@ -136,29 +172,43 @@ paths:
           application/json:
             schema:
               type: object
-              required: [members]
+              required:
+              - members
               properties:
-                name: { type: string, description: Nome del gruppo (vuoto per le chat dirette) }
-                is_group: { type: boolean }
+                name:
+                  type: string
+                  description: Nome del gruppo (vuoto per le chat dirette)
+                  pattern: ^.*$
+                  minLength: 0
+                  maxLength: 10000
+                is_group:
+                  type: boolean
+                  description: Vero se la conversazione è un gruppo
                 members:
                   type: array
                   description: Id dei membri, compreso chi crea la conversazione
                   minItems: 1
-                  items: { type: integer }
+                  items:
+                    type: integer
+                  maxItems: 10000
+              description: Corpo della richiesta
       responses:
         '201':
           description: Conversazione creata (o quella diretta già esistente)
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Conversation' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /conversations/{conversationId}/name:
     parameters:
-      - $ref: '#/components/parameters/ConversationId'
+    - $ref: '#/components/parameters/ConversationId'
     put:
-      tags: [conversations]
+      tags:
+      - conversations
       summary: Cambia il nome di un gruppo
       operationId: setGroupName
       requestBody:
@@ -167,21 +217,34 @@ paths:
           application/json:
             schema:
               type: object
-              required: [name]
+              required:
+              - name
               properties:
-                name: { type: string, minLength: 1 }
+                name:
+                  type: string
+                  minLength: 1
+                  description: Nome
+                  pattern: ^.*$
+                  maxLength: 10000
+              description: Corpo della richiesta
       responses:
-        '204': { description: Nome del gruppo aggiornato }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotMember' }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+        '204':
+          description: Nome del gruppo aggiornato
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotMember'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      description: Cambia il nome di un gruppo
   /conversations/{conversationId}/photo:
     parameters:
-      - $ref: '#/components/parameters/ConversationId'
+    - $ref: '#/components/parameters/ConversationId'
     put:
-      tags: [conversations]
+      tags:
+      - conversations
       summary: Cambia la foto di un gruppo
       operationId: setGroupPhoto
       requestBody:
@@ -190,21 +253,30 @@ paths:
           application/json:
             schema:
               type: object
-              required: [photo_url]
+              required:
+              - photo_url
               properties:
-                photo_url: { $ref: '#/components/schemas/ImageData' }
+                photo_url:
+                  $ref: '#/components/schemas/ImageData'
+              description: Corpo della richiesta
       responses:
-        '204': { description: Foto del gruppo aggiornata }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotMember' }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+        '204':
+          description: Foto del gruppo aggiornata
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotMember'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      description: Cambia la foto di un gruppo
   /conversations/{conversationId}/members:
     parameters:
-      - $ref: '#/components/parameters/ConversationId'
+    - $ref: '#/components/parameters/ConversationId'
     post:
-      tags: [conversations]
+      tags:
+      - conversations
       summary: Aggiunge utenti a un gruppo
       description: Solo chi è già nel gruppo può aggiungere altri. Gli utenti già presenti vengono ignorati.
       operationId: addToGroup
@@ -214,40 +286,55 @@ paths:
           application/json:
             schema:
               type: object
-              required: [members]
+              required:
+              - members
               properties:
                 members:
                   type: array
                   minItems: 1
-                  items: { type: integer }
+                  items:
+                    type: integer
+                  description: Identificatori dei membri
+                  maxItems: 10000
+              description: Corpo della richiesta
       responses:
-        '204': { description: Utenti aggiunti }
-        '400': { description: Richiesta non valida o la conversazione non è un gruppo }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotMember' }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+        '204':
+          description: Utenti aggiunti
+        '400':
+          description: Richiesta non valida o la conversazione non è un gruppo
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotMember'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /conversations/{conversationId}/members/{userId}:
     parameters:
-      - $ref: '#/components/parameters/ConversationId'
-      - $ref: '#/components/parameters/UserId'
+    - $ref: '#/components/parameters/ConversationId'
+    - $ref: '#/components/parameters/UserId'
     delete:
-      tags: [conversations]
+      tags:
+      - conversations
       summary: Abbandona un gruppo
       description: Ognuno può togliere solo se stesso.
       operationId: leaveGroup
       responses:
-        '204': { description: Gruppo abbandonato }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotSelf' }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+        '204':
+          description: Gruppo abbandonato
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotSelf'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /conversations/{conversationId}/messages:
     parameters:
-      - $ref: '#/components/parameters/ConversationId'
+    - $ref: '#/components/parameters/ConversationId'
     get:
-      tags: [messages]
+      tags:
+      - messages
       summary: Messaggi di una conversazione
       description: In ordine cronologico, con letture e reazioni.
       operationId: getConversation
@@ -258,13 +345,21 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Message' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotMember' }
-        '500': { $ref: '#/components/responses/ServerError' }
+                items:
+                  $ref: '#/components/schemas/Message'
+                minItems: 0
+                maxItems: 10000
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotMember'
+        '500':
+          $ref: '#/components/responses/ServerError'
     post:
-      tags: [messages]
+      tags:
+      - messages
       summary: Invia un messaggio (testo, immagine o risposta)
       operationId: sendMessage
       requestBody:
@@ -274,45 +369,69 @@ paths:
             schema:
               type: object
               description: Serve almeno uno tra text e image_url.
-              required: [sender_id]
+              required:
+              - sender_id
               properties:
-                sender_id: { type: integer, description: Deve essere l'utente loggato }
-                text: { type: string }
-                image_url: { $ref: '#/components/schemas/ImageData' }
-                reply_to_id: { type: integer, description: Id del messaggio a cui si risponde (0 se nessuno) }
+                sender_id:
+                  type: integer
+                  description: Deve essere l'utente loggato
+                text:
+                  type: string
+                  description: Testo del messaggio
+                  pattern: ^.*$
+                  minLength: 0
+                  maxLength: 10000
+                image_url:
+                  $ref: '#/components/schemas/ImageData'
+                reply_to_id:
+                  type: integer
+                  description: Id del messaggio a cui si risponde (0 se nessuno)
       responses:
         '201':
           description: Messaggio inviato
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Message' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotMember' }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotMember'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      description: Invia un messaggio (testo, immagine o risposta)
   /conversations/{conversationId}/messages/{messageId}:
     parameters:
-      - $ref: '#/components/parameters/ConversationId'
-      - $ref: '#/components/parameters/MessageId'
+    - $ref: '#/components/parameters/ConversationId'
+    - $ref: '#/components/parameters/MessageId'
     delete:
-      tags: [messages]
+      tags:
+      - messages
       summary: Cancella un proprio messaggio
       operationId: deleteMessage
       responses:
-        '204': { description: Messaggio cancellato }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotMember' }
-        '404': { description: Messaggio inesistente o scritto da un altro utente }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+        '204':
+          description: Messaggio cancellato
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotMember'
+        '404':
+          description: Messaggio inesistente o scritto da un altro utente
+        '500':
+          $ref: '#/components/responses/ServerError'
+      description: Cancella un proprio messaggio
   /conversations/{conversationId}/messages/{messageId}/forward:
     parameters:
-      - $ref: '#/components/parameters/ConversationId'
-      - $ref: '#/components/parameters/MessageId'
+    - $ref: '#/components/parameters/ConversationId'
+    - $ref: '#/components/parameters/MessageId'
     post:
-      tags: [messages]
+      tags:
+      - messages
       summary: Inoltra un messaggio in un'altra conversazione
       description: Il messaggio viene copiato e segnato come inoltrato. Bisogna far parte di entrambe le conversazioni.
       operationId: forwardMessage
@@ -322,27 +441,37 @@ paths:
           application/json:
             schema:
               type: object
-              required: [conversation_id]
+              required:
+              - conversation_id
               properties:
-                conversation_id: { type: integer, description: Conversazione di destinazione }
+                conversation_id:
+                  type: integer
+                  description: Conversazione di destinazione
+              description: Corpo della richiesta
       responses:
         '201':
           description: Messaggio inoltrato
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Message' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotMember' }
-        '404': { description: Messaggio inesistente }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotMember'
+        '404':
+          description: Messaggio inesistente
+        '500':
+          $ref: '#/components/responses/ServerError'
   /conversations/{conversationId}/messages/{messageId}/read:
     parameters:
-      - $ref: '#/components/parameters/ConversationId'
-      - $ref: '#/components/parameters/MessageId'
+    - $ref: '#/components/parameters/ConversationId'
+    - $ref: '#/components/parameters/MessageId'
     post:
-      tags: [messages]
+      tags:
+      - messages
       summary: Segna un messaggio come letto
       description: Non ha effetto sui propri messaggi.
       operationId: markAsRead
@@ -352,22 +481,31 @@ paths:
           application/json:
             schema:
               type: object
-              required: [user_id]
+              required:
+              - user_id
               properties:
-                user_id: { type: integer, description: Deve essere l'utente loggato }
+                user_id:
+                  type: integer
+                  description: Deve essere l'utente loggato
+              description: Corpo della richiesta
       responses:
-        '204': { description: Lettura registrata }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotMember' }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+        '204':
+          description: Lettura registrata
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotMember'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /conversations/{conversationId}/messages/{messageId}/reactions:
     parameters:
-      - $ref: '#/components/parameters/ConversationId'
-      - $ref: '#/components/parameters/MessageId'
+    - $ref: '#/components/parameters/ConversationId'
+    - $ref: '#/components/parameters/MessageId'
     put:
-      tags: [messages]
+      tags:
+      - messages
       summary: Mette o cambia la propria reazione
       description: Ogni utente ha al massimo una reazione per messaggio; una nuova sostituisce la precedente.
       operationId: commentMessage
@@ -377,33 +515,55 @@ paths:
           application/json:
             schema:
               type: object
-              required: [user_id, emoji]
+              required:
+              - user_id
+              - emoji
               properties:
-                user_id: { type: integer, description: Deve essere l'utente loggato }
-                emoji: { type: string, minLength: 1 }
+                user_id:
+                  type: integer
+                  description: Deve essere l'utente loggato
+                emoji:
+                  type: string
+                  minLength: 1
+                  description: Emoji della reazione
+                  pattern: ^.*$
+                  maxLength: 10000
+              description: Corpo della richiesta
       responses:
-        '204': { description: Reazione salvata }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotMember' }
-        '500': { $ref: '#/components/responses/ServerError' }
+        '204':
+          description: Reazione salvata
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotMember'
+        '500':
+          $ref: '#/components/responses/ServerError'
     delete:
-      tags: [messages]
+      tags:
+      - messages
       summary: Toglie la propria reazione
       operationId: uncommentMessage
       parameters:
-        - name: user_id
-          in: query
-          required: true
-          description: Deve essere l'utente loggato
-          schema: { type: integer }
+      - name: user_id
+        in: query
+        required: true
+        description: Deve essere l'utente loggato
+        schema:
+          type: integer
       responses:
-        '204': { description: Reazione tolta }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/NotMember' }
-        '500': { $ref: '#/components/responses/ServerError' }
-
+        '204':
+          description: Reazione tolta
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotMember'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      description: Toglie la propria reazione
 components:
   securitySchemes:
     userId:
@@ -411,24 +571,25 @@ components:
       in: header
       name: Authorization
       description: Id dell'utente restituito dal login
-
   parameters:
     ConversationId:
       name: conversationId
       in: path
       required: true
-      schema: { type: integer }
+      schema:
+        type: integer
     MessageId:
       name: messageId
       in: path
       required: true
-      schema: { type: integer }
+      schema:
+        type: integer
     UserId:
       name: userId
       in: path
       required: true
-      schema: { type: integer }
-
+      schema:
+        type: integer
   responses:
     BadRequest:
       description: Richiesta non valida (id o corpo malformati)
@@ -440,65 +601,150 @@ components:
       description: Si può agire solo sul proprio utente
     ServerError:
       description: Errore interno del server
-
   schemas:
     Username:
       type: string
       minLength: 3
       maxLength: 16
-
+      description: Nome utente, da 3 a 16 caratteri
+      pattern: ^.*?$
     ImageData:
       type: string
       description: Immagine come data URL (es. "data:image/jpeg;base64,..."), stringa vuota se assente
-
+      pattern: ^(data:.*)?$
+      minLength: 0
+      maxLength: 10000000
     User:
       type: object
       properties:
-        id: { type: integer }
-        username: { $ref: '#/components/schemas/Username' }
-        photo_url: { $ref: '#/components/schemas/ImageData' }
-
+        id:
+          type: integer
+          description: Identificatore numerico
+        username:
+          $ref: '#/components/schemas/Username'
+        photo_url:
+          $ref: '#/components/schemas/ImageData'
+      description: Un utente
     Conversation:
       type: object
       properties:
-        id: { type: integer }
-        name: { type: string }
-        is_group: { type: boolean }
-        photo_url: { $ref: '#/components/schemas/ImageData' }
-        unread_count: { type: integer }
-        last_message: { type: string, description: Testo dell'ultimo messaggio ("Immagine" se solo foto) }
-        last_message_time: { type: string, format: date-time }
+        id:
+          type: integer
+          description: Identificatore numerico
+        name:
+          type: string
+          description: Nome
+          pattern: ^.*$
+          minLength: 0
+          maxLength: 10000
+        is_group:
+          type: boolean
+          description: Vero se la conversazione è un gruppo
+        photo_url:
+          $ref: '#/components/schemas/ImageData'
+        unread_count:
+          type: integer
+          description: Numero di messaggi non ancora letti
+        last_message:
+          type: string
+          description: Testo dell'ultimo messaggio ("Immagine" se solo foto)
+          pattern: ^.*$
+          minLength: 0
+          maxLength: 10000
+        last_message_time:
+          type: string
+          format: date-time
+          description: Data e ora dell'ultimo messaggio
+          pattern: ^.*$
+          minLength: 0
+          maxLength: 10000
         members:
           type: array
-          items: { $ref: '#/components/schemas/User' }
-
+          items:
+            $ref: '#/components/schemas/User'
+          description: Identificatori dei membri
+          minItems: 0
+          maxItems: 10000
+      description: Una conversazione diretta o di gruppo
     Reaction:
       type: object
       properties:
-        user_id: { type: integer }
-        username: { type: string }
-        emoji: { type: string }
-
+        user_id:
+          type: integer
+          description: Identificatore dell'utente
+        username:
+          type: string
+          description: Nome dell'utente
+          pattern: ^.*$
+          minLength: 0
+          maxLength: 10000
+        emoji:
+          type: string
+          description: Emoji della reazione
+          pattern: ^.*$
+          minLength: 0
+          maxLength: 10000
+      description: Una reazione a un messaggio
     Message:
       type: object
       properties:
-        id: { type: integer }
-        conversation_id: { type: integer }
-        sender_id: { type: integer }
-        sender_name: { type: string }
-        text: { type: string }
-        image_url: { $ref: '#/components/schemas/ImageData' }
-        reply_to_id: { type: integer, description: 0 se non è una risposta }
-        is_forwarded: { type: boolean }
-        timestamp: { type: string, format: date-time }
+        id:
+          type: integer
+          description: Identificatore numerico
+        conversation_id:
+          type: integer
+          description: Identificatore della conversazione
+        sender_id:
+          type: integer
+          description: Identificatore del mittente
+        sender_name:
+          type: string
+          description: Nome del mittente
+          pattern: ^.*$
+          minLength: 0
+          maxLength: 10000
+        text:
+          type: string
+          description: Testo del messaggio
+          pattern: ^.*$
+          minLength: 0
+          maxLength: 10000
+        image_url:
+          $ref: '#/components/schemas/ImageData'
+        reply_to_id:
+          type: integer
+          description: 0 se non è una risposta
+        is_forwarded:
+          type: boolean
+          description: Vero se il messaggio è inoltrato
+        timestamp:
+          type: string
+          format: date-time
+          description: Data e ora di invio
+          pattern: ^.*$
+          minLength: 0
+          maxLength: 10000
         read_by:
           type: array
           description: Id dei membri (escluso il mittente) che l'hanno letto
-          items: { type: integer }
+          items:
+            type: integer
+          minItems: 0
+          maxItems: 10000
         status:
           type: string
           description: '"read" quando l''hanno letto tutti gli altri membri, altrimenti "sent"'
-          enum: [sent, read]
+          enum:
+          - sent
+          - read
+          pattern: ^.*$
+          minLength: 0
+          maxLength: 10000
         reactions:
           type: array
-          items: { $ref: '#/components/schemas/Reaction' }
+          items:
+            $ref: '#/components/schemas/Reaction'
+          description: Reazioni al messaggio
+          minItems: 0
+          maxItems: 10000
+      description: Un messaggio

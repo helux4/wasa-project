@@ -11,8 +11,6 @@ import (
 	"github.com/julienschmidt/httprouter"
 )
 
-// checkSelf controlla che l'id nell'URL sia quello dell'utente loggato:
-// si può modificare solo il proprio profilo
 func (rt *_router) checkSelf(w http.ResponseWriter, r *http.Request, ps httprouter.Params) (uint64, bool) {
 	id, err := pathID(ps, "id")
 	if err != nil {

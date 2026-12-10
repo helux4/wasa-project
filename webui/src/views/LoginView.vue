@@ -15,7 +15,6 @@ export default {
       this.errormsg = null
       try {
         const user = await api.login(this.username.trim())
-        // l'id fa da token: axios.js lo manda nell'header Authorization
         localStorage.setItem('user', JSON.stringify(user))
         localStorage.setItem('token', user.id)
         this.$router.push('/conversations')

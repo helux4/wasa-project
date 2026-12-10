@@ -28,7 +28,6 @@ func (rt *_router) sendMessage(w http.ResponseWriter, r *http.Request, ps httpro
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
-	// si scrive solo a nome proprio
 	if req.SenderID != userID {
 		w.WriteHeader(http.StatusForbidden)
 		return

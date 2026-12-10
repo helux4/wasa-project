@@ -15,7 +15,6 @@ const router = createRouter({
       name: 'conversations',
       component: ConversationsView
     },
-    // Rotta per la singola chat
     {
       path: '/conversations/:id',
       name: 'chat',
@@ -33,7 +32,6 @@ const router = createRouter({
   ]
 })
 
-// chi è già loggato non deve rivedere il login, chi non lo è vede solo il login
 router.beforeEach(to => {
   const loggedIn = localStorage.getItem('user') !== null
   if (to.name === 'home' && loggedIn) return '/conversations'

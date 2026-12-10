@@ -53,7 +53,6 @@ func (rt *_router) setGroupPhoto(w http.ResponseWriter, r *http.Request, ps http
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// addToGroup: un membro del gruppo aggiunge altri utenti
 func (rt *_router) addToGroup(w http.ResponseWriter, r *http.Request, ps httprouter.Params, ctx reqcontext.RequestContext) {
 	convID, _, ok := rt.checkMember(w, r, ps)
 	if !ok {

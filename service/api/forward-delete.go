@@ -11,7 +11,6 @@ import (
 	"github.com/julienschmidt/httprouter"
 )
 
-// deleteMessage: si possono cancellare solo i propri messaggi
 func (rt *_router) deleteMessage(w http.ResponseWriter, r *http.Request, ps httprouter.Params, ctx reqcontext.RequestContext) {
 	convID, userID, ok := rt.checkMember(w, r, ps)
 	if !ok {
@@ -29,15 +28,12 @@ func (rt *_router) deleteMessage(w http.ResponseWriter, r *http.Request, ps http
 		return
 	}
 	if !deleted {
-		// non esiste o non è suo
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// forwardMessage copia un messaggio in un'altra conversazione, segnandolo come inoltrato.
-// Bisogna far parte di entrambe le conversazioni.
 func (rt *_router) forwardMessage(w http.ResponseWriter, r *http.Request, ps httprouter.Params, ctx reqcontext.RequestContext) {
 	convID, userID, ok := rt.checkMember(w, r, ps)
 	if !ok {

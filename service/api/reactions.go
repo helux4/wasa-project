@@ -14,7 +14,6 @@ type ReactionRequest struct {
 	Emoji  string `json:"emoji"`
 }
 
-// commentMessage mette (o sostituisce) la reazione dell'utente a un messaggio: una sola per utente
 func (rt *_router) commentMessage(w http.ResponseWriter, r *http.Request, ps httprouter.Params, ctx reqcontext.RequestContext) {
 	_, userID, ok := rt.checkMember(w, r, ps)
 	if !ok {
@@ -43,7 +42,6 @@ func (rt *_router) commentMessage(w http.ResponseWriter, r *http.Request, ps htt
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// uncommentMessage toglie la propria reazione
 func (rt *_router) uncommentMessage(w http.ResponseWriter, r *http.Request, ps httprouter.Params, ctx reqcontext.RequestContext) {
 	_, userID, ok := rt.checkMember(w, r, ps)
 	if !ok {

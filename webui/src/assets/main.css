@@ -1,4 +1,3 @@
-/* colori dell'app, usati in tutti i componenti */
 :root {
   --bg: #0a0a0a;
   --panel: #121212;
@@ -14,7 +13,6 @@
   --ok: #6bd48a;
 }
 
-/* senza questo il body resta bianco (default di Bootstrap) */
 html,
 body {
   margin: 0;
@@ -23,7 +21,6 @@ body {
   color: var(--text);
 }
 
-/* bottoni */
 .btn-action {
   background-color: var(--text);
   color: #000000;
@@ -31,7 +28,6 @@ body {
   padding: 7px 14px;
   border-radius: 4px;
   font-size: 13px;
-  font-weight: 500;
   cursor: pointer;
 }
 
@@ -48,11 +44,6 @@ body {
   cursor: pointer;
 }
 
-.wt-link:hover {
-  color: var(--text);
-}
-
-/* campi di testo */
 input[type="text"],
 textarea {
   padding: 8px 10px;
@@ -65,12 +56,6 @@ textarea {
   font-size: 14px;
 }
 
-input[type="text"]:focus,
-textarea:focus {
-  border-color: var(--muted);
-}
-
-/* Chrome colora di azzurro i campi compilati in automatico: lo copriamo col nostro sfondo */
 input:-webkit-autofill {
   -webkit-text-fill-color: var(--text);
   box-shadow: 0 0 0 1000px var(--panel) inset;
@@ -88,7 +73,6 @@ input:-webkit-autofill {
   margin: 0;
 }
 
-/* finestre modali (nomi diversi da .modal di Bootstrap) */
 .wt-backdrop {
   position: fixed;
   inset: 0;
@@ -101,7 +85,6 @@ input:-webkit-autofill {
 
 .wt-modal {
   width: 300px;
-  max-width: 92vw;
   background-color: var(--card);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -111,12 +94,6 @@ input:-webkit-autofill {
   gap: 14px;
 }
 
-.wt-modal h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 500;
-}
-
 .modal-actions {
   display: flex;
   justify-content: flex-end;
@@ -124,7 +101,6 @@ input:-webkit-autofill {
   gap: 12px;
 }
 
-/* liste di utenti/chat da scegliere nelle modali */
 .pick-list {
   list-style: none;
   margin: 0;
@@ -142,11 +118,7 @@ input:-webkit-autofill {
   background: none;
   border: none;
   color: inherit;
-  font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
 
-.pick-row:hover {
-  background-color: var(--hover);
-}

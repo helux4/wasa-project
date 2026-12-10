@@ -11,7 +11,6 @@ var ErrUsernameTaken = errors.New("username already taken")
 func (db *appdbimpl) LoginUser(username string) (User, error) {
 	var user User
 
-	// 1. Cerca se l'utente esiste già
 	err := db.c.QueryRow("SELECT id, username, photo_url FROM users WHERE username = ?", username).
 		Scan(&user.ID, &user.Username, &user.PhotoURL)
 
@@ -19,7 +18,6 @@ func (db *appdbimpl) LoginUser(username string) (User, error) {
 		return user, nil
 	}
 
-	// 2. Se non esiste, crealo
 	if errors.Is(err, sql.ErrNoRows) {
 		res, err := db.c.Exec("INSERT INTO users (username, photo_url) VALUES (?, '')", username)
 		if err != nil {

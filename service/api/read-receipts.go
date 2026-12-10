@@ -12,7 +12,6 @@ type ReadReceiptRequest struct {
 	UserID uint64 `json:"user_id"`
 }
 
-// markAsRead segna un messaggio come letto dall'utente
 func (rt *_router) markAsRead(w http.ResponseWriter, r *http.Request, ps httprouter.Params, ctx reqcontext.RequestContext) {
 	_, userID, ok := rt.checkMember(w, r, ps)
 	if !ok {

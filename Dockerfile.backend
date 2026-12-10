@@ -1,18 +1,12 @@
-# Backend: compila l'eseguibile Go e lo avvia sulla porta 3000.
-# Build (dalla cartella principale): docker build -t wasatext-backend -f Dockerfile.backend .
-# Avvio:                             docker run --rm -p 3000:3000 wasatext-backend
 FROM golang:1.25-alpine AS builder
-# gcc serve al driver SQLite (cgo)
 RUN apk add --no-cache gcc musl-dev
 WORKDIR /src
 COPY . .
-# le dipendenze sono già nella cartella vendor/
 RUN CGO_ENABLED=1 go build -mod=vendor -o /app/webapi ./cmd/webapi
 
 FROM alpine:3.20
 WORKDIR /app
 COPY --from=builder /app/webapi .
-# il database sta in /data, così si può tenere in un volume
 ENV CFG_DB_FILENAME=/data/wasatext.db
 RUN mkdir /data
 EXPOSE 3000

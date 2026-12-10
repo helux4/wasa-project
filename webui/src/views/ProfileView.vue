@@ -37,7 +37,6 @@ export default {
       }
       this.saving = true
       try {
-        // nome e foto sono due operazioni separate: mandiamo solo quello che è cambiato
         if (name !== this.me.username) {
           await api.setMyUserName(this.me.id, name)
         }
@@ -105,8 +104,6 @@ export default {
 
 .profile h2 {
   margin: 0;
-  font-size: 20px;
-  font-weight: 500;
 }
 
 .back {

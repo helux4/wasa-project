@@ -13,7 +13,6 @@ type LoginRequest struct {
 	Username string `json:"username"`
 }
 
-// doLogin restituisce l'utente con quel nome, creandolo se non esiste ancora
 func (rt *_router) doLogin(w http.ResponseWriter, r *http.Request, ps httprouter.Params, ctx reqcontext.RequestContext) {
 	var req LoginRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

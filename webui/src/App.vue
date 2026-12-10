@@ -23,7 +23,6 @@ export default {
     otherUsers() {
       return this.users.filter(u => u.id !== this.user.id)
     },
-    // su schermi stretti mostriamo o la lista o la chat
     inList() {
       return this.$route.name === 'conversations'
     }
@@ -35,7 +34,6 @@ export default {
     this.stopPolling()
   },
   methods: {
-    // l'utente loggato è salvato nel localStorage dal login
     loadUser() {
       try {
         this.user = JSON.parse(localStorage.getItem('user'))
@@ -64,7 +62,6 @@ export default {
         list.sort((a, b) => (b.last_message_time || '').localeCompare(a.last_message_time || '') || b.id - a.id)
         this.conversations = list
         this.listError = null
-        // con la finestra aperta aggiorniamo anche la lista utenti (nomi e foto cambiano)
         if (this.showModal) {
           this.users = await api.getUsers()
         }
@@ -244,7 +241,6 @@ export default {
   gap: 12px;
   color: inherit;
   text-decoration: none;
-  font-weight: 500;
 }
 
 .chat-list-container {
@@ -267,7 +263,6 @@ export default {
   text-decoration: none;
 }
 
-.chat-item:hover,
 .chat-item.active {
   background-color: var(--hover);
 }
@@ -292,14 +287,11 @@ export default {
 }
 
 .unread-badge {
-  min-width: 20px;
   padding: 1px 6px;
   border-radius: 10px;
   background-color: var(--text);
   color: #000000;
   font-size: 12px;
-  font-weight: 600;
-  text-align: center;
 }
 
 .empty-list {
@@ -319,7 +311,6 @@ export default {
   flex: 1;
 }
 
-/* su schermi stretti si vede o la lista o la chat */
 @media (max-width: 700px) {
   .sidebar {
     width: 100%;

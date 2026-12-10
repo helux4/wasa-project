@@ -6,7 +6,6 @@ import (
 
 // Handler returns an instance of httprouter.Router that handle APIs registered here
 func (rt *_router) Handler() http.Handler {
-	// le richieste preliminari (OPTIONS) del browser le gestisce il CORS in cmd/webapi/cors.go
 	rt.router.POST("/session", rt.wrap(rt.doLogin))
 
 	rt.router.GET("/users", rt.wrap(rt.getUsers))
