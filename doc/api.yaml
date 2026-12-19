@@ -64,6 +64,7 @@ paths:
             application/json:
               schema:
                 type: array
+                description: Lista degli utenti
                 items:
                   $ref: '#/components/schemas/User'
                 minItems: 0
@@ -152,6 +153,7 @@ paths:
             application/json:
               schema:
                 type: array
+                description: Lista delle conversazioni
                 items:
                   $ref: '#/components/schemas/Conversation'
                 minItems: 0
@@ -345,6 +347,7 @@ paths:
             application/json:
               schema:
                 type: array
+                description: Lista dei messaggi
                 items:
                   $ref: '#/components/schemas/Message'
                 minItems: 0
