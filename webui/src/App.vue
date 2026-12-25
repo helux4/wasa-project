@@ -110,7 +110,7 @@ export default {
         const conv = await api.createConversation(name, true, [this.user.id, ...this.selectedMembers])
         this.showModal = false
         await this.loadConversations()
-        this.$router.push(`/conversations/${conv.id}`)
+        this.$router.push(`/chat/${conv.id}`)
       } catch (e) {
         this.modalError = 'Creazione del gruppo non riuscita.'
       }
@@ -120,7 +120,7 @@ export default {
         const conv = await api.createConversation('', false, [this.user.id, u.id])
         this.showModal = false
         await this.loadConversations()
-        this.$router.push(`/conversations/${conv.id}`)
+        this.$router.push(`/chat/${conv.id}`)
       } catch (e) {
         this.modalError = 'Impossibile creare la chat.'
       }
@@ -151,7 +151,7 @@ export default {
           <p v-if="!conversations.length" class="empty-list">Nessuna chat per ora.</p>
           <ul class="chat-list">
             <li v-for="conv in conversations" :key="conv.id">
-              <RouterLink :to="`/conversations/${conv.id}`" class="chat-item" active-class="active">
+              <RouterLink :to="`/chat/${conv.id}`" class="chat-item" active-class="active">
                 <UserAvatar :src="conv.photo_url" :name="displayName(conv)" />
                 <div class="chat-text">
                   <span class="chat-name">{{ displayName(conv) }}</span>

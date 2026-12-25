@@ -18,6 +18,7 @@ tags:
 - name: users
 - name: conversations
 - name: messages
+- name: health
 paths:
   /session:
     post:
@@ -567,6 +568,19 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
       description: Toglie la propria reazione
+  /liveness:
+    get:
+      tags:
+      - health
+      summary: Stato del server
+      description: Risponde 200 se il server e il database sono pronti, 500 altrimenti.
+      operationId: liveness
+      security: []
+      responses:
+        '200':
+          description: Server pronto
+        '500':
+          $ref: '#/components/responses/ServerError'
 components:
   securitySchemes:
     userId:
