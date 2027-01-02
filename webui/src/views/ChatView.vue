@@ -137,7 +137,9 @@ export default {
       return t.length > 60 ? t.slice(0, 60) + '…' : t
     },
     time(ts) {
-      return new Date(ts).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
+      return new Date(ts).toLocaleString('it-IT', {
+        day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'
+      })
     },
     reactionGroups(m) {
       const groups = {}
@@ -318,7 +320,7 @@ export default {
       <div v-for="m in messages" :key="m.id" class="msg-row" :class="{ mine: isMine(m) }">
         <UserAvatar v-if="!isMine(m)" :src="senderPhoto(m)" :name="senderName(m)" :size="28" />
         <div class="bubble">
-          <div v-if="!isMine(m) && conv.is_group" class="sender">{{ senderName(m) }}</div>
+          <div v-if="!isMine(m)" class="sender">{{ senderName(m) }}</div>
           <div v-if="m.is_forwarded" class="forwarded">Inoltrato</div>
 
           <div v-if="original(m)" class="quote">
