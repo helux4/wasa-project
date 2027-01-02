@@ -15,6 +15,7 @@ export default {
       modalMode: 'group',
       modalError: null,
       newGroupName: '',
+      search: '',
       users: [],
       selectedMembers: []
     }
@@ -22,6 +23,10 @@ export default {
   computed: {
     otherUsers() {
       return this.users.filter(u => u.id !== this.user.id)
+    },
+    foundUsers() {
+      const q = this.search.trim().toLowerCase()
+      return this.otherUsers.filter(u => u.username.toLowerCase().includes(q))
     },
     inList() {
       return this.$route.name === 'conversations'
@@ -76,6 +81,12 @@ export default {
     displayName(conv) {
       return conv.name || (conv.is_group ? 'Gruppo' : 'Chat')
     },
+    lastTime(conv) {
+      if (!conv.last_message_time) return ''
+      return new Date(conv.last_message_time).toLocaleString('it-IT', {
+        day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'
+      })
+    },
     doLogout() {
       this.stopPolling()
       localStorage.removeItem('user')
@@ -88,6 +99,7 @@ export default {
       this.modalMode = mode
       this.modalError = null
       this.newGroupName = ''
+      this.search = ''
       this.selectedMembers = []
       this.showModal = true
       try {
@@ -110,7 +122,7 @@ export default {
         const conv = await api.createConversation(name, true, [this.user.id, ...this.selectedMembers])
         this.showModal = false
         await this.loadConversations()
-        this.$router.push(`/chat/${conv.id}`)
+        this.$router.push(`/conversations/${conv.id}`)
       } catch (e) {
         this.modalError = 'Creazione del gruppo non riuscita.'
       }
@@ -120,7 +132,7 @@ export default {
         const conv = await api.createConversation('', false, [this.user.id, u.id])
         this.showModal = false
         await this.loadConversations()
-        this.$router.push(`/chat/${conv.id}`)
+        this.$router.push(`/conversations/${conv.id}`)
       } catch (e) {
         this.modalError = 'Impossibile creare la chat.'
       }
@@ -151,13 +163,19 @@ export default {
           <p v-if="!conversations.length" class="empty-list">Nessuna chat per ora.</p>
           <ul class="chat-list">
             <li v-for="conv in conversations" :key="conv.id">
-              <RouterLink :to="`/chat/${conv.id}`" class="chat-item" active-class="active">
+              <RouterLink :to="`/conversations/${conv.id}`" class="chat-item" active-class="active">
                 <UserAvatar :src="conv.photo_url" :name="displayName(conv)" />
                 <div class="chat-text">
                   <span class="chat-name">{{ displayName(conv) }}</span>
-                  <span class="chat-preview">{{ conv.last_message || 'Nessun messaggio' }}</span>
+                  <span class="chat-preview">
+                    <span v-if="conv.last_message_is_photo" title="Immagine">🖼</span>
+                    {{ conv.last_message || (conv.last_message_is_photo ? '' : 'Nessun messaggio') }}
+                  </span>
                 </div>
-                <span v-if="conv.unread_count" class="unread-badge">{{ conv.unread_count }}</span>
+                <div class="chat-side">
+                  <span class="chat-time">{{ lastTime(conv) }}</span>
+                  <span v-if="conv.unread_count" class="unread-badge">{{ conv.unread_count }}</span>
+                </div>
               </RouterLink>
             </li>
           </ul>
@@ -177,9 +195,10 @@ export default {
         <div class="wt-modal">
           <h3>{{ modalMode === 'group' ? 'Nuovo gruppo' : 'Nuova chat' }}</h3>
           <input v-if="modalMode === 'group'" v-model="newGroupName" type="text" placeholder="Nome gruppo" />
+          <input v-model="search" type="text" placeholder="Cerca utente" />
           <p v-if="modalError" class="error">{{ modalError }}</p>
           <ul class="pick-list">
-            <li v-for="u in otherUsers" :key="u.id">
+            <li v-for="u in foundUsers" :key="u.id">
               <label v-if="modalMode === 'group'" class="pick-row">
                 <input type="checkbox" :value="u.id" v-model="selectedMembers" />
                 <UserAvatar :src="u.photo_url" :name="u.username" :size="28" />
@@ -190,7 +209,7 @@ export default {
                 <span>{{ u.username }}</span>
               </button>
             </li>
-            <li v-if="!otherUsers.length" class="empty-list">Nessun altro utente registrato.</li>
+            <li v-if="!foundUsers.length" class="empty-list">Nessun utente trovato.</li>
           </ul>
           <div class="modal-actions">
             <button v-if="modalMode === 'group'" @click="createGroup" class="btn-action">Crea</button>
@@ -283,6 +302,18 @@ export default {
 
 .chat-preview {
   font-size: 13px;
+  color: var(--muted);
+}
+
+.chat-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.chat-time {
+  font-size: 12px;
   color: var(--muted);
 }
 

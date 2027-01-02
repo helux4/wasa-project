@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/julienschmidt/httprouter"
 )
@@ -12,7 +13,8 @@ import (
 var errUnknownUser = errors.New("utente inesistente")
 
 func (rt *_router) authUserID(r *http.Request) (uint64, error) {
-	id, err := strconv.ParseUint(r.Header.Get("Authorization"), 10, 64)
+	token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	id, err := strconv.ParseUint(token, 10, 64)
 	if err != nil {
 		return 0, err
 	}

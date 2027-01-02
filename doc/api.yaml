@@ -3,9 +3,9 @@ info:
   title: WASAText API
   description: 'API REST per l''applicazione di messaggistica WASAText.
 
-    Dopo il login, l''id dell''utente va mandato nell''header Authorization
+    Dopo il login, l''identificatore dell''utente va mandato nell''header
 
-    di ogni richiesta (senza "Bearer").
+    Authorization di ogni richiesta, nella forma "Bearer <identificatore>".
 
     '
   version: 1.2.0
@@ -18,14 +18,13 @@ tags:
 - name: users
 - name: conversations
 - name: messages
-- name: health
 paths:
   /session:
     post:
       tags:
       - login
       summary: Login (crea l'utente se non esiste)
-      description: Restituisce l'utente con quel nome, creandolo se non esiste ancora. Il suo id fa da token.
+      description: Se l'utente non esiste viene creato. Restituisce il suo identificatore, che fa da token.
       operationId: doLogin
       security: []
       requestBody:
@@ -35,9 +34,9 @@ paths:
             schema:
               type: object
               required:
-              - username
+              - name
               properties:
-                username:
+                name:
                   $ref: '#/components/schemas/Username'
               description: Corpo della richiesta
       responses:
@@ -46,7 +45,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
+                $ref: '#/components/schemas/LoginResult'
         '400':
           $ref: '#/components/responses/BadRequest'
         '500':
@@ -167,7 +166,7 @@ paths:
       tags:
       - conversations
       summary: Crea una chat diretta o un gruppo
-      description: Se esiste già una chat diretta tra i due utenti viene restituita quella.
+      description: Se esiste già una chat diretta tra i due utenti viene restituita quella. Chi crea la conversazione deve essere tra i membri.
       operationId: createConversation
       requestBody:
         required: true
@@ -204,6 +203,10 @@ paths:
                 $ref: '#/components/schemas/Conversation'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotMember'
         '500':
           $ref: '#/components/responses/ServerError'
   /conversations/{conversationId}/name:
@@ -568,26 +571,12 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
       description: Toglie la propria reazione
-  /liveness:
-    get:
-      tags:
-      - health
-      summary: Stato del server
-      description: Risponde 200 se il server e il database sono pronti, 500 altrimenti.
-      operationId: liveness
-      security: []
-      responses:
-        '200':
-          description: Server pronto
-        '500':
-          $ref: '#/components/responses/ServerError'
 components:
   securitySchemes:
     userId:
-      type: apiKey
-      in: header
-      name: Authorization
-      description: Id dell'utente restituito dal login
+      type: http
+      scheme: bearer
+      description: Identificatore dell'utente restituito dal login
   parameters:
     ConversationId:
       name: conversationId
@@ -619,6 +608,16 @@ components:
     ServerError:
       description: Errore interno del server
   schemas:
+    LoginResult:
+      type: object
+      description: Risultato del login
+      required:
+      - identifier
+      properties:
+        identifier:
+          type: integer
+          description: Identificatore dell'utente, da usare nell'header Authorization
+          example: 1
     Username:
       type: string
       minLength: 3
@@ -664,10 +663,13 @@ components:
           description: Numero di messaggi non ancora letti
         last_message:
           type: string
-          description: Testo dell'ultimo messaggio ("Immagine" se solo foto)
+          description: Testo dell'ultimo messaggio (vuoto se solo foto)
           pattern: ^.*$
           minLength: 0
           maxLength: 10000
+        last_message_is_photo:
+          type: boolean
+          description: Vero se l'ultimo messaggio contiene una foto
         last_message_time:
           type: string
           format: date-time

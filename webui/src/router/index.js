@@ -16,7 +16,7 @@ const router = createRouter({
       component: ConversationsView
     },
     {
-      path: '/chat/:id',
+      path: '/conversations/:id',
       name: 'chat',
       component: () => import('../views/ChatView.vue')
     },

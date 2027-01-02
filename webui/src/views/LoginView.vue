@@ -14,9 +14,10 @@ export default {
       this.loading = true
       this.errormsg = null
       try {
-        const user = await api.login(this.username.trim())
-        localStorage.setItem('user', JSON.stringify(user))
-        localStorage.setItem('token', user.id)
+        const id = await api.login(this.username.trim())
+        localStorage.setItem('token', id)
+        const users = await api.getUsers()
+        localStorage.setItem('user', JSON.stringify(users.find(u => u.id === id)))
         this.$router.push('/conversations')
       } catch (e) {
         if (e.response && e.response.status === 400) {

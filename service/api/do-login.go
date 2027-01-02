@@ -10,7 +10,11 @@ import (
 )
 
 type LoginRequest struct {
-	Username string `json:"username"`
+	Name string `json:"name"`
+}
+
+type LoginResponse struct {
+	Identifier uint64 `json:"identifier"`
 }
 
 func (rt *_router) doLogin(w http.ResponseWriter, r *http.Request, ps httprouter.Params, ctx reqcontext.RequestContext) {
@@ -19,15 +23,15 @@ func (rt *_router) doLogin(w http.ResponseWriter, r *http.Request, ps httprouter
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
-	if n := utf8.RuneCountInString(req.Username); n < 3 || n > 16 {
+	if n := utf8.RuneCountInString(req.Name); n < 3 || n > 16 {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
 
-	user, err := rt.db.LoginUser(req.Username)
+	user, err := rt.db.LoginUser(req.Name)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	writeJSON(w, http.StatusCreated, user)
+	writeJSON(w, http.StatusCreated, LoginResponse{Identifier: user.ID})
 }

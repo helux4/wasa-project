@@ -24,7 +24,6 @@ export default {
       stick: true,
       emojis: EMOJIS,
       pickerFor: null,
-      // inoltro
       showForward: false,
       forwardMsg: null,
       users: [],
@@ -155,7 +154,7 @@ export default {
       e.target.value = ''
       if (!file) return
       try {
-        this.image = await api.readImage(file)
+        this.image = await api.readImage(file, 800, 0.75, true)
       } catch (err) {
         this.errormsg = 'Il file scelto non è un\'immagine valida.'
       }

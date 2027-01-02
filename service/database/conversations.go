@@ -8,14 +8,15 @@ import (
 var ErrNotGroup = errors.New("la conversazione non è un gruppo")
 
 type Conversation struct {
-	ID              uint64 `json:"id"`
-	Name            string `json:"name"`
-	IsGroup         bool   `json:"is_group"`
-	PhotoURL        string `json:"photo_url"`
-	UnreadCount     int    `json:"unread_count"`
-	LastMessage     string `json:"last_message"`
-	LastMessageTime string `json:"last_message_time"`
-	Members         []User `json:"members"`
+	ID                 uint64 `json:"id"`
+	Name               string `json:"name"`
+	IsGroup            bool   `json:"is_group"`
+	PhotoURL           string `json:"photo_url"`
+	UnreadCount        int    `json:"unread_count"`
+	LastMessage        string `json:"last_message"`
+	LastMessageIsPhoto bool   `json:"last_message_is_photo"`
+	LastMessageTime    string `json:"last_message_time"`
+	Members            []User `json:"members"`
 }
 
 func (db *appdbimpl) CreateConversation(name string, isGroup bool, memberIDs []uint64) (Conversation, error) {
@@ -155,9 +156,7 @@ func (db *appdbimpl) GetConversationsForUser(userID uint64) ([]Conversation, err
 			WHERE conversation_id = ? ORDER BY timestamp DESC, id DESC LIMIT 1`, c.ID).Scan(&text, &image, &ts)
 		if err == nil {
 			c.LastMessage = text
-			if text == "" && image != "" {
-				c.LastMessage = "Immagine"
-			}
+			c.LastMessageIsPhoto = image != ""
 			c.LastMessageTime = ts.String
 		} else if !errors.Is(err, sql.ErrNoRows) {
 			return nil, err
