@@ -57,6 +57,7 @@ type AppDatabase interface {
 	AddReaction(msgID uint64, userID uint64, emoji string) error
 	RemoveReaction(msgID uint64, userID uint64) error
 	MarkAsRead(msgID uint64, userID uint64) error
+	MarkAsReceived(userID uint64) error
 	Ping() error
 }
 
@@ -137,6 +138,18 @@ func New(db *sql.DB) (AppDatabase, error) {
 		if err != nil {
 			return nil, fmt.Errorf("error creating database structure: %w", err)
 		}
+	}
+
+	_, err = db.Exec(`
+		CREATE TABLE IF NOT EXISTS deliveries (
+			message_id INTEGER NOT NULL,
+			user_id INTEGER NOT NULL,
+			PRIMARY KEY (message_id, user_id),
+			FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE,
+			FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+		)`)
+	if err != nil {
+		return nil, fmt.Errorf("error creating database structure: %w", err)
 	}
 
 	return &appdbimpl{

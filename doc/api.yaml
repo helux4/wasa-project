@@ -144,7 +144,7 @@ paths:
       tags:
       - conversations
       summary: Conversazioni dell'utente
-      description: Nelle chat dirette nome e foto sono quelli dell'altro utente.
+      description: Nelle chat dirette nome e foto sono quelli dell'altro utente. I messaggi nella lista risultano ricevuti dall'utente.
       operationId: getMyConversations
       responses:
         '200':
@@ -752,9 +752,10 @@ components:
           maxItems: 10000
         status:
           type: string
-          description: '"read" quando l''hanno letto tutti gli altri membri, altrimenti "sent"'
+          description: '"received" quando è arrivato nella lista chat di tutti gli altri membri, "read" quando l''hanno letto tutti, altrimenti "sent"'
           enum:
           - sent
+          - received
           - read
           pattern: ^.*$
           minLength: 0

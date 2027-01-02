@@ -96,6 +96,29 @@ func (db *appdbimpl) GetMessages(conversationID uint64) ([]Message, error) {
 	}
 	reads.Close()
 
+	received := make([]int, len(msgs))
+	deliveries, err := db.c.Query(`
+		SELECT d.message_id, d.user_id FROM deliveries d
+		JOIN messages m ON m.id = d.message_id
+		WHERE m.conversation_id = ? AND d.user_id != m.sender_id`, conversationID)
+	if err != nil {
+		return nil, err
+	}
+	defer deliveries.Close()
+	for deliveries.Next() {
+		var msgID, userID uint64
+		if err := deliveries.Scan(&msgID, &userID); err != nil {
+			return nil, err
+		}
+		if i, ok := index[msgID]; ok && isMember[userID] {
+			received[i]++
+		}
+	}
+	if err := deliveries.Err(); err != nil {
+		return nil, err
+	}
+	deliveries.Close()
+
 	reacts, err := db.c.Query(`
 		SELECT r.message_id, r.user_id, u.username, r.emoji FROM reactions r
 		JOIN users u ON u.id = r.user_id
@@ -127,6 +150,8 @@ func (db *appdbimpl) GetMessages(conversationID uint64) ([]Message, error) {
 		}
 		if needed > 0 && len(msgs[i].ReadBy) >= needed {
 			msgs[i].Status = "read"
+		} else if needed > 0 && received[i] >= needed {
+			msgs[i].Status = "received"
 		}
 	}
 
@@ -152,6 +177,16 @@ func (db *appdbimpl) MarkAsRead(msgID uint64, userID uint64) error {
 	return err
 }
 
+func (db *appdbimpl) MarkAsReceived(userID uint64) error {
+	_, err := db.c.Exec(`
+		INSERT OR IGNORE INTO deliveries (message_id, user_id)
+		SELECT m.id, mem.user_id FROM messages m
+		JOIN members mem ON mem.conversation_id = m.conversation_id
+		WHERE mem.user_id = ? AND m.sender_id != ?
+		AND NOT EXISTS (SELECT 1 FROM deliveries d WHERE d.message_id = m.id AND d.user_id = mem.user_id)`, userID, userID)
+	return err
+}
+
 func (db *appdbimpl) GetMessage(conversationID uint64, msgID uint64) (Message, error) {
 	var m Message
 	err := db.c.QueryRow(`
@@ -171,6 +206,9 @@ func (db *appdbimpl) DeleteMessage(conversationID uint64, msgID uint64, userID u
 		return false, err
 	}
 	if _, err := db.c.Exec("DELETE FROM reactions WHERE message_id = ?", msgID); err != nil {
+		return true, err
+	}
+	if _, err := db.c.Exec("DELETE FROM deliveries WHERE message_id = ?", msgID); err != nil {
 		return true, err
 	}
 	_, err = db.c.Exec("DELETE FROM read_receipts WHERE message_id = ?", msgID)

@@ -141,6 +141,10 @@ export default {
         day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'
       })
     },
+    ticks(m) {
+      if (m.status === 'read') return '✓✓'
+      return m.status === 'received' ? '✓' : ''
+    },
     reactionGroups(m) {
       const groups = {}
       for (const r of m.reactions) {
@@ -333,7 +337,7 @@ export default {
 
           <div class="meta">
             <span>{{ time(m.timestamp) }}</span>
-            <span v-if="isMine(m)" class="ticks" :class="{ read: m.status === 'read' }">{{ m.status === 'read' ? '✓✓' : '✓' }}</span>
+            <span v-if="isMine(m)" class="ticks" :class="{ read: m.status === 'read' }">{{ ticks(m) }}</span>
           </div>
 
           <div v-if="m.reactions.length" class="reactions">

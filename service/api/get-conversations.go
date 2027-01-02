@@ -19,5 +19,9 @@ func (rt *_router) getMyConversations(w http.ResponseWriter, r *http.Request, ps
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
+	if err := rt.db.MarkAsReceived(userID); err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
 	writeJSON(w, http.StatusOK, conversations)
 }
